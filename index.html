@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reuniões</title>
+<meta name="theme-color" content="#0f1b2d">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230f1b2d'/%3E%3Crect x='40' y='48' width='100' height='92' rx='14' fill='%23fff'/%3E%3Crect x='40' y='48' width='100' height='26' rx='12' fill='%23ff5a4e'/%3E%3Ccircle cx='90' cy='108' r='18' fill='%230f1b2d'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#0d1522);--card:light-dark(#fff,#16212f);--ink:light-dark(#0f1b2d,#eef1f5);--mute:light-dark(#5b6576,#9aa6b6);--line:light-dark(#e3ddd3,#26344a);--navy:#0f1b2d;--coral:#ff5a4e;--sky:#9fd4ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:600}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--navy);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 84px}
+header h1{font-size:clamp(32px,8vw,44px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#alarmBtn{background:var(--coral);color:#fff}#alarmBtn.on{background:#1f2f47;color:var(--sky)}
+.next{margin-top:16px;display:flex;gap:14px;align-items:center;background:#16263d;border-radius:16px;padding:14px 16px}
+.next b{font-family:Outfit;font-size:28px;color:var(--sky);white-space:nowrap}.next span{color:#dfe6ef}
+.tabs{display:flex;gap:8px;margin-top:16px}
+.tabs button{flex:1;color:#c9d3e0;background:#16263d}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:-64px;box-shadow:0 10px 30px rgb(0 0 0 / .12);text-align:center}
+.card h2{font-size:24px}
+.big{width:120px;height:120px;border-radius:50%;background:var(--coral);color:#fff;padding:0;display:grid;place-items:center;margin:18px auto 10px;box-shadow:0 8px 24px rgb(255 90 78 / .4)}
+.big.live{background:#e0393e;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(255 90 78 / .6)}100%{box-shadow:0 0 0 30px rgb(255 90 78 / 0)}}
+.state{font-weight:600;margin:4px 0}
+.heard{min-height:28px;font-size:18px;color:var(--ink);margin:8px 0 0;overflow-wrap:anywhere}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.typed{margin-top:14px;text-align:start}
+.typed summary{color:var(--mute);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center}
+textarea,input,select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 6px;text-align:start}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pri{background:var(--coral);color:#fff;flex:1}.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.list h2{font-size:22px;margin:28px 0 12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;transition:box-shadow .3s}
+.item.new{box-shadow:0 0 0 3px var(--coral)}
+.date{background:var(--navy);color:#fff;border-radius:14px;width:64px;text-align:center;padding:8px 0;align-self:start}
+.date b{display:block;font-family:Outfit;font-size:26px;line-height:1}.date small{font-size:13px;color:var(--sky)}
+.item h3{font-size:19px}.meta{color:var(--mute);font-size:14px;margin:4px 0}
+.tema{margin:6px 0 0;overflow-wrap:anywhere}.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--coral);margin-top:6px}
+.ia{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;grid-column:1/-1}
+.ia button{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:14px}
+.ia .cal{background:var(--navy);color:#fff;border-color:var(--navy)}
+.past{opacity:.55}.empty{color:var(--mute);padding:12px 0}
+.note{color:var(--mute);font-size:14px;margin:24px 0 48px;border-top:1px solid var(--line);padding-top:16px}
+.clock{font-family:Outfit;font-size:30px;color:var(--mute)}
+#trans{min-height:180px;text-align:start}
+#report{margin-top:18px;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
+#report h3{font-size:21px;margin-bottom:6px}#report h4{font-family:Outfit;font-size:17px;margin:14px 0 4px}
+#report ul{margin:0;padding-inline-start:20px}#report p{margin:4px 0}
+.rep{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px;width:100%;text-align:start;color:var(--ink);display:block;font-weight:400}
+.rep b{display:block;font-family:Outfit;font-size:17px}.rep span{color:var(--mute);font-size:14px}
+#call{position:fixed;inset:0;background:linear-gradient(#0f1b2d,#060c16);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(56px + env(safe-area-inset-top)) 24px 48px;z-index:9;text-align:center}
+#call.show{display:flex}
+.avatar{width:120px;height:120px;border-radius:50%;background:var(--coral);display:grid;place-items:center;margin:0 auto 20px;animation:pulse 1.4s infinite}
+#call h2{font-size:30px}#cWhen{color:var(--sky);margin:8px 0}#cTema{color:#d6dde7;max-width:36ch;margin:0 auto}
+.cbtns{display:flex;gap:56px}.cbtns button{width:72px;height:72px;border-radius:50%;padding:0}.cbtns small{display:block;margin-top:8px;color:#c9d3e0}
+#dec{background:#e0393e}#acc{background:#2bb673}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;display:none;z-index:10;max-width:90vw}
+#dlg{position:fixed;inset:0;background:rgb(0 0 0 / .5);display:none;place-items:center;z-index:11;padding:16px}
+#dlg>div{background:var(--card);border-radius:18px;padding:20px;max-width:420px;width:100%;max-height:90vh;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>Minhas reuniões</h1><button id="alarmBtn" type="button">Ativar ligações</button></div>
+  <div class="next" id="next"><b>—</b><span>Nenhuma reunião agendada.</span></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tA" aria-selected="true">Agenda</button><button type="button" role="tab" id="tS" aria-selected="false">Sala de reunião</button></div>
+</div></header>
+
+<main class="wrap" id="agenda">
+  <section class="card">
+    <h2>Fale sua reunião</h2>
+    <button class="big" id="mic" type="button" aria-label="Falar"><svg width="52" height="52" viewBox="0 0 24 24" fill="#fff"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+    <p class="state" id="mState">Toque e fale</p>
+    <p class="heard" id="heard"></p>
+    <p class="hint" id="mHint">Ex.: “Reunião com o João amanhã às 15h sobre o orçamento, me liga 10 minutos antes”</p>
+    <details class="typed"><summary>Prefiro digitar</summary>
+      <textarea id="typed" placeholder="Escreva como falaria"></textarea>
+      <div class="acts"><button class="pri" type="button" id="typedGo">Agendar</button></div>
+    </details>
+  </section>
+  <section class="list">
+    <h2>Próximas</h2>
+    <div id="items"><p class="empty">Suas reuniões aparecem aqui.</p></div>
+    <button class="sec" type="button" id="test" style="width:100%">Testar a ligação</button>
+    <p class="note">“Adicionar ao calendário” coloca a reunião no calendário do celular com o alarme no tempo escolhido, então o aviso toca mesmo com o app fechado. A tela de ligação com a voz falando o tema toca enquanto o app estiver aberto. As reuniões ficam guardadas só neste aparelho.</p>
+  </section>
+</main>
+
+<main class="wrap" id="sala" hidden>
+  <section class="card">
+    <h2>Sala de reunião</h2>
+    <label for="rTitle">Título</label>
+    <input id="rTitle" placeholder="Ex.: Reunião de planejamento">
+    <button class="big" id="rec" type="button" aria-label="Gravar"><svg width="52" height="52" viewBox="0 0 24 24" fill="#fff"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+    <p class="state" id="rState">Toque para gravar</p>
+    <div class="clock" id="clock">00:00</div>
+    <p class="heard" id="rLive"></p>
+    <label for="trans">Transcrição</label>
+    <textarea id="trans" placeholder="Tudo que for dito aparece aqui."></textarea>
+    <div class="acts"><button class="pri" type="button" id="gen">Gerar relatório</button><button class="sec" type="button" id="clr">Limpar</button></div>
+    <p class="hint">Deixe a tela ligada durante a gravação e avise os participantes antes de gravar.</p>
+    <div id="report" hidden></div>
+  </section>
+  <section class="list"><h2>Relatórios salvos</h2><div id="repList"><p class="empty">Os relatórios ficam guardados aqui.</p></div></section>
+</main>
+
+<div id="call" role="dialog" aria-label="Ligação de lembrete">
+  <div><p id="cTop" style="color:#c9d3e0;margin:0 0 24px">Lembrete de reunião ligando…</p>
+    <div class="avatar"><svg width="52" height="52" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div>
+    <h2 id="cTitle"></h2><p id="cWhen"></p><p id="cTema"></p></div>
+  <div class="cbtns">
+    <div><button id="dec" type="button" aria-label="Recusar"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button><small>Encerrar</small></div>
+    <div><button id="acc" type="button" aria-label="Atender"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button><small>Atender</small></div>
+  </div>
+</div>
+
+<div id="dlg"><div id="dlgBox"></div></div>
+<div id="toast"></div>
+
+<script>
+function parseFala(orig, now){
+  now=now||new Date();
+  const low=[...orig].map(c=>c.normalize('NFD')[0].toLowerCase()).join('');
+  let n=' '+low.replace(/[“”"]/g,' ')+' ';
+  const o=' '+orig.replace(/[“”"]/g,' ')+' ';
+  const NUM={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,meia:0.5};
+  const num=s=>{if(!s)return NaN;s=s.trim();if(/^\d+$/.test(s))return+s;let t=0;for(const p of s.split(/\s+e\s+|\s+/))if(p in NUM)t+=NUM[p];return t||NaN};
+  const W='(\\d+|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|vinte(?: e \\w+)?|trinta|quarenta|cinquenta|meia)';
+  const cut=(m)=>{const a=m.index,b=a+m[0].length;n=n.slice(0,a)+' '.repeat(b-a)+n.slice(b)};
+  let m0;const r={titulo:'',tema:'',data:'',hora:'',dur:60,local:'',lead:15,ligar:true};
+
+  if((m0=n.match(/(?:,?\s*e\s+)?(?:nao|sem)\s+(?:me\s+)?(?:liga\w*|avisa\w*|ligacao)/))){r.ligar=false;cut(m0)}
+  // antecedência
+  let m=n.match(new RegExp('(?:me )?(?:liga|ligue|ligar|avisa|avise|avisar|lembra|lembre|lembrar)?\\s*(?:com\\s+)?'+W+'\\s*(minutos?|min|horas?|dias?)\\s*antes'));
+  if(m){let v=num(m[1]);const u=m[2];if(u.startsWith('hora'))v=v*60;else if(u.startsWith('dia'))v=v*1440;r.lead=Math.round(v);cut(m)}
+  else if((m=n.match(/(?:me )?(?:liga|ligue|avisa|avise)\s+na hora/))){r.lead=0;cut(m)}
+  // duração
+  m=n.match(new RegExp('(?:durante|por|de duracao de|duracao de|vai durar)\\s+'+W+'\\s*(minutos?|min|horas?)'));
+  if(m){let v=num(m[1]);if(m[2].startsWith('hora'))v*=60;r.dur=Math.round(v);cut(m)}
+  else if((m=n.match(new RegExp(W+'\\s*(minutos?|horas?)\\s*de duracao')))){let v=num(m[1]);if(m[2].startsWith('hora'))v*=60;r.dur=Math.round(v);cut(m)}
+
+  // data
+  const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let date=null;
+  const add=k=>{const d=new Date(d0);d.setDate(d.getDate()+k);return d};
+  const MES=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const WD=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
+  let weekday=-1;
+  if((m=n.match(/depois de amanha/))){date=add(2);cut(m)}
+  else if((m=n.match(/\bamanha\b/))){date=add(1);cut(m)}
+  else if((m=n.match(/\bhoje\b/))){date=add(0);cut(m)}
+  if(!date&&(m=n.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/))){let y=m[3]?+m[3]:now.getFullYear();if(y<100)y+=2000;date=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&date<d0)date.setFullYear(y+1);cut(m)}
+  if(!date&&(m=n.match(new RegExp('(?:no )?dia\\s+(\\d{1,2}|primeiro)(?:\\s+de\\s+('+MES.join('|')+'))?')))){const dd=m[1]==='primeiro'?1:+m[1];let mo=m[2]?MES.indexOf(m[2]):now.getMonth();date=new Date(now.getFullYear(),mo,dd);if(date<d0){m[2]?date.setFullYear(date.getFullYear()+1):date.setMonth(date.getMonth()+1)}cut(m)}
+  if(!date&&(m=n.match(new RegExp('(\\d{1,2})\\s+de\\s+('+MES.join('|')+')')))){date=new Date(now.getFullYear(),MES.indexOf(m[2]),+m[1]);if(date<d0)date.setFullYear(date.getFullYear()+1);cut(m)}
+  if(!date&&(m=n.match(/(?:na |no |nesta |neste |proxima |proximo )?(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira| feira)?(?: que vem)?/))){weekday=WD.indexOf(m[1]);cut(m)}
+
+  // hora
+  let h=-1,mi=0;
+  if((m=n.match(/meio[- ]dia(?: e meia)?/))){h=12;mi=/meia/.test(m[0])?30:0;cut(m)}
+  else if((m=n.match(/meia[- ]noite/))){h=0;cut(m)}
+  else if((m=n.match(/(\d{1,2})\s*(?:h|:|horas?)\s*(?:e\s*)?(\d{2}|meia)?(?:\s*min(?:utos)?)?(?:\s*da\s*(manha|tarde|noite))?/))){h=+m[1];mi=m[2]==='meia'?30:m[2]?+m[2]:0;if(m[3]&&m[3]!=='manha'&&h<12)h+=12;cut(m)}
+  else if((m=n.match(/\b(?:as|a|ao|pras|para as)\s+(\d{1,2}|uma|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)(?:\s*e\s*(meia|\d{1,2}))?(?:\s*da\s*(manha|tarde|noite))?(?=\s|$|[,.])/))){h=num(m[1]);mi=m[2]==='meia'?30:m[2]?+m[2]:0;if(m[3]&&m[3]!=='manha'&&h<12)h+=12;else if(!m[3]&&h>=1&&h<=6)h+=12;cut(m)}
+  else if((m=n.match(/(\d{1,2}|uma|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze)\s*(?:e\s*(meia))?\s*da\s*(manha|tarde|noite)/))){h=num(m[1]);mi=m[2]?30:0;if(m[3]!=='manha'&&h<12)h+=12;cut(m)}
+  const pad=x=>String(x).padStart(2,'0');
+  if(h>=0&&h<24&&mi<60)r.hora=pad(h)+':'+pad(mi);
+
+  if(weekday>=0){let k=(weekday-now.getDay()+7)%7;if(k===0){const passed=h<0||h*60+mi<=now.getHours()*60+now.getMinutes();if(passed)k=7}date=add(k)}
+  if(!date&&r.hora){date=add(0);if(h*60+mi<=now.getHours()*60+now.getMinutes())date=add(1)}
+  if(date)r.data=date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate());
+
+  // local
+  const STOP='(?=\\s+(?:sobre|para|pra|com|as|amanha|hoje|dia|me|e me|,|\\.|$)|[,.]|\\s*$)';
+  m=n.match(new RegExp('\\b(?:na|no)\\s+((?:sala|escritorio|auditorio|cliente|restaurante|cafe|predio|andar)(?:\\s+[\\w-]+?){0,3}?)'+STOP));
+  if(m){r.local=o.substr(m.index+m[0].indexOf(m[1]),m[1].length).trim();cut(m)}
+  else if((m=n.match(/\b(?:pelo|no|via|por)\s+(meet|google meet|zoom|teams|whatsapp|skype)\b/))){r.local=o.substr(m.index+m[0].indexOf(m[1]),m[1].length).trim();r.local=r.local[0].toUpperCase()+r.local.slice(1);cut(m)}
+  // tema
+  m=n.match(/\b(?:sobre|para (?:falar|discutir|tratar|conversar|ver|alinhar|definir) (?:sobre )?|pra (?:falar|discutir|tratar|conversar|ver|alinhar) (?:sobre )?|tema|assunto|pauta)[:\s]*(.+?)(?=\s+(?:e )?(?:me )?(?:liga|ligue|avisa|avise|lembra|lembre)\b|\s{2,}|[.;]|\s*$)/);
+  if(m){r.tema=o.substr(m.index+m[0].lastIndexOf(m[1]),m[1].length).replace(/^[,\s]+|[,\s]+$/g,'');cut(m)}
+  // título
+  m=n.match(/\b(reuniao|call|encontro|conversa|alinhamento|entrevista|consulta|apresentacao|visita)\s+(?:com|da|do|de)\s+(.+?)(?=\s+(?:as|a|ao|amanha|hoje|depois|dia|na|no|nesta|neste|proxim\w*|segunda|terca|quarta|quinta|sexta|sabado|domingo|sobre|para|pra|e|me|pelo|via|durante|por)\b|\s{2,}|[,.]|\s*$)/);
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  if(m){r.titulo=cap(o.substr(m.index,m[0].length).trim())}
+  else if((m=n.match(/\b(reuniao|call|encontro|alinhamento|entrevista|consulta|apresentacao|visita|daily|treinamento)\b/))){r.titulo=cap(o.substr(m.index,m[0].length).trim())+(r.tema?': '+r.tema.replace(/^(o|a|os|as)\s+/i,''):'')}
+  else r.titulo=r.tema?cap(r.tema):'Reunião';
+  if(r.titulo.length>70)r.titulo=r.titulo.slice(0,67)+'…';
+  if(!r.tema&&!/reuni|call|encontro/i.test(r.titulo))r.tema='';
+  return r;
+}
+if(typeof module!=='undefined')module.exports=parseFala;
+
+{
+const $=i=>document.getElementById(i);
+const KEY='reunioes-v1',RKEY='relatorios-v1';
+const LEADS=[[0,'Na hora'],[5,'5 min'],[10,'10 min'],[15,'15 min'],[30,'30 min'],[60,'1 hora'],[1440,'1 dia']];
+let list=[],reps=[],armed=false,ctx=null,ring=null,current=null;
+const fired=new Set();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const start=m=>{const[y,mo,d]=m.data.split('-').map(Number);const[h,mi]=m.hora.split(':').map(Number);return new Date(y,mo-1,d,h,mi)};
+const leadTxt=n=>n===0?'na hora':n===1440?'1 dia antes':n===60?'1 hora antes':n+' min antes';
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)};
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+try{list=JSON.parse(localStorage.getItem(KEY))||[];reps=JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(list));localStorage.setItem(RKEY,JSON.stringify(reps))}catch(e){toast('Não foi possível salvar neste aparelho.')}};
+
+/* Abas */
+function tab(s){$('agenda').hidden=s;$('sala').hidden=!s;$('tA').setAttribute('aria-selected',!s);$('tS').setAttribute('aria-selected',s)}
+$('tA').onclick=()=>tab(false);$('tS').onclick=()=>tab(true);
+
+/* Lista */
+function render(){
+  const now=Date.now(),s=[...list].sort((a,b)=>start(a)-start(b));
+  const end=m=>start(m).getTime()+m.dur*60000;
+  const up=s.filter(m=>end(m)>now),past=s.filter(m=>end(m)<=now).reverse().slice(0,5);
+  const W=['dom','seg','ter','qua','qui','sex','sáb'],M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const card=(m,p)=>{const d=start(m);return `<article class="item${p?' past':''}" id="i-${esc(m.id)}">
+    <div class="date"><b>${d.getDate()}</b><small>${M[d.getMonth()]}</small></div>
+    <div><h3>${esc(m.titulo)}</h3><p class="meta">${W[d.getDay()]}, ${pad(d.getHours())}:${pad(d.getMinutes())} · ${m.dur} min${m.local?' · '+esc(m.local):''}</p>
+    ${m.tema?`<p class="tema">Tema: ${esc(m.tema)}</p>`:''}<span class="tag">${m.ligar?'Ligação '+leadTxt(m.lead):'Sem ligação · alarme '+leadTxt(m.lead)}</span></div>
+    ${p?'':`<div class="ia"><button class="cal" data-a="cal" data-id="${esc(m.id)}">Adicionar ao calendário</button><button data-a="edit" data-id="${esc(m.id)}">Editar</button><button data-a="del" data-id="${esc(m.id)}">Excluir</button></div>`}</article>`};
+  $('items').innerHTML=up.length||past.length?up.map(m=>card(m,0)).join('')+(past.length?'<h2 style="font-size:18px;color:var(--mute)">Já aconteceram</h2>'+past.map(m=>card(m,1)).join(''):''):'<p class="empty">Suas reuniões aparecem aqui.</p>';
+  const n=up[0];
+  if(n){const mins=Math.round((start(n)-now)/60000);const t=mins<=0?'agora':mins<60?mins+' min':mins<1440?Math.floor(mins/60)+'h'+(mins%60?pad(mins%60):''):Math.floor(mins/1440)+(mins>=2880?' dias':' dia');
+    $('next').innerHTML=`<b>${t}</b><span>até <strong>${esc(n.titulo)}</strong></span>`}
+  else $('next').innerHTML='<b>—</b><span>Nenhuma reunião agendada.</span>';
+}
+
+/* Agendar a partir da fala */
+function agendar(fala){
+  fala=(fala||'').trim();if(fala.length<4)return;
+  const r=parseFala(fala,new Date());
+  if(!r.hora){$('mHint').textContent='Não entendi o horário. Toque e fale de novo dizendo a hora, ex.: “às 15h”.';$('mState').textContent='Faltou a hora';return false}
+  const m={id:'r'+Date.now().toString(36),...r,fala};
+  list.push(m);save();render();
+  $('mState').textContent='Reunião agendada!';$('mHint').textContent='Toque em “Adicionar ao calendário” para o alarme tocar mesmo com o app fechado.';
+  if(!armed&&m.ligar)arm(true);
+  setTimeout(()=>{const c=$('i-'+m.id);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('new');setTimeout(()=>c.classList.remove('new'),3000)}},80);
+  return true;
+}
+$('typedGo').onclick=()=>{if(agendar($('typed').value))$('typed').value=''};
+
+/* Reconhecimento de voz do navegador */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let mRec=null,mOn=false,mText='';
+$('mic').onclick=()=>{
+  arm(true);
+  if(!SR){$('mHint').textContent='Este navegador não reconhece voz. Abra no Safari (iPhone) ou Chrome (Android), ou use “Prefiro digitar”.';$('typed').closest('details').open=true;return}
+  if(mOn){mRec.stop();return}
+  mText='';$('heard').textContent='';
+  mRec=new SR();mRec.lang='pt-BR';mRec.interimResults=true;mRec.continuous=false;mRec.maxAlternatives=1;
+  mRec.onstart=()=>{mOn=true;$('mic').classList.add('live');$('mState').textContent='Ouvindo… fale agora'};
+  mRec.onresult=e=>{let fin='',tmp='';for(const res of e.results)(res.isFinal?fin+=res[0].transcript:tmp+=res[0].transcript);mText=(fin||tmp);$('heard').textContent='“'+mText+'”'};
+  mRec.onerror=e=>{const msg={'not-allowed':'Microfone bloqueado. Libere em Ajustes › Safari › Microfone (ou no ícone “aA” da barra de endereço).','service-not-allowed':'Ative o Ditado do iPhone em Ajustes › Geral › Teclado › Ativar Ditado.','no-speech':'Não ouvi nada. Toque e fale de novo.','network':'Sem internet para reconhecer a voz.'}[e.error];if(msg)$('mHint').textContent=msg};
+  mRec.onend=()=>{mOn=false;$('mic').classList.remove('live');if(mText.trim()){$('mState').textContent='Agendando…';agendar(mText)}else $('mState').textContent='Toque e fale'};
+  try{mRec.start()}catch(e){$('mHint').textContent='Não deu para usar o microfone. Tente de novo.'}
+};
+
+/* Itens */
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const m=list.find(x=>x.id===b.dataset.id);if(!m)return;
+  if(b.dataset.a==='cal')addCal(m);
+  if(b.dataset.a==='del')dialog(`<h3 style="font-size:20px">Excluir reunião?</h3><p style="color:var(--mute)">${esc(m.titulo)}</p><div class="acts" style="justify-content:flex-end"><button class="sec" data-x>Cancelar</button><button class="pri" style="flex:none" id="dOk">Excluir</button></div>`,()=>{$('dOk').onclick=()=>{list=list.filter(x=>x.id!==m.id);save();render();closeDlg();toast('Reunião excluída.')}});
+  if(b.dataset.a==='edit')editDlg(m);
+});
+function dialog(html,after){$('dlgBox').innerHTML=html;$('dlg').style.display='grid';$('dlgBox').querySelectorAll('[data-x]').forEach(x=>x.onclick=closeDlg);after&&after()}
+function closeDlg(){$('dlg').style.display='none'}
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+function editDlg(m){
+  let lead=m.lead;
+  dialog(`<h3 style="font-size:20px">Editar reunião</h3>
+  <label for="eT">Título</label><input id="eT" value="${esc(m.titulo)}">
+  <label for="eM">Tema</label><textarea id="eM">${esc(m.tema)}</textarea>
+  <div class="row"><div><label for="eD">Data</label><input id="eD" type="date" value="${esc(m.data)}"></div><div><label for="eH">Hora</label><input id="eH" type="time" value="${esc(m.hora)}"></div></div>
+  <div class="row"><div><label for="eDu">Duração (min)</label><input id="eDu" type="number" min="5" step="5" value="${m.dur}"></div><div><label for="eL">Local</label><input id="eL" value="${esc(m.local)}"></div></div>
+  <label>Me ligar antes</label><div class="chips" id="eC">${LEADS.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${v===lead}">${t}</button>`).join('')}</div>
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="eLig" style="width:24px;min-height:24px" ${m.ligar?'checked':''}> Ligar e falar o tema</label>
+  <div class="acts"><button class="sec" data-x>Cancelar</button><button class="pri" id="eOk">Salvar</button></div>`,()=>{
+    $('eC').onclick=e=>{const b=e.target.closest('button');if(!b)return;lead=+b.dataset.v;for(const c of $('eC').children)c.setAttribute('aria-pressed',+c.dataset.v===lead)};
+    $('eOk').onclick=()=>{if(!$('eD').value||!$('eH').value){toast('Preencha data e hora.');return}
+      Object.assign(m,{titulo:$('eT').value.trim()||'Reunião',tema:$('eM').value.trim(),data:$('eD').value,hora:$('eH').value,dur:Math.max(5,+$('eDu').value||60),local:$('eL').value.trim(),lead,ligar:$('eLig').checked});
+      fired.delete(m.id);save();render();closeDlg();toast('Reunião atualizada. Adicione ao calendário de novo se já tinha adicionado.')}});
+}
+
+/* Calendário */
+const icsDate=d=>d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+'00Z';
+const icsTxt=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function ics(m){const s=start(m),e=new Date(s.getTime()+m.dur*60000);
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Reunioes//PT-BR','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+m.id+'@reunioes','DTSTAMP:'+icsDate(new Date()),'DTSTART:'+icsDate(s),'DTEND:'+icsDate(e),
+  'SUMMARY:'+icsTxt(m.titulo),'DESCRIPTION:'+icsTxt(m.tema?'Tema: '+m.tema:''),m.local?'LOCATION:'+icsTxt(m.local):'',
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsTxt(m.titulo+(m.tema?' — '+m.tema:'')),'TRIGGER:-PT'+m.lead+'M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')}
+function addCal(m){
+  const txt=ics(m);
+  if(IOS){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(txt);return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download=(m.titulo.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,40).trim()||'reuniao')+'.ics';document.body.appendChild(a);a.click();a.remove();
+  toast('Abra o arquivo baixado para salvar no calendário.');
+}
+
+/* Ligação */
+function arm(quiet){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}
+  try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
+  armed=true;$('alarmBtn').textContent='Ligações ativas';$('alarmBtn').classList.add('on');if(!quiet)toast('Pronto! Deixe o app aberto para receber as ligações.')}
+$('alarmBtn').onclick=()=>arm();
+function startRing(){stopRing();if(!ctx)return;
+  const beep=()=>{[0,.4].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=t?480:440;o.connect(g);g.connect(ctx.destination);const s=ctx.currentTime+t;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.3,s+.03);g.gain.setValueAtTime(.3,s+.35);g.gain.linearRampToValueAtTime(0,s+.38);o.start(s);o.stop(s+.4)})};
+  beep();ring=setInterval(beep,2000);try{navigator.vibrate?.([800,400,800,400,800])}catch(e){}}
+function stopRing(){clearInterval(ring);ring=null;try{navigator.vibrate?.(0)}catch(e){}}
+function falaDe(m){const mins=Math.max(0,Math.round((start(m)-Date.now())/60000));
+  const q=mins<=0?'está começando agora':mins>=1440?'é amanhã às '+m.hora:'vai começar em '+mins+(mins===1?' minuto':' minutos');
+  return `Olá! Sua reunião, ${m.titulo}, ${q}.`+(m.tema?` O tema é: ${m.tema}.`:'')+(m.local?` Local: ${m.local}.`:'')}
+function showCall(m){current=m;$('cTop').textContent='Lembrete de reunião ligando…';$('cTitle').textContent=m.titulo;const d=start(m);$('cWhen').textContent='Começa às '+pad(d.getHours())+':'+pad(d.getMinutes());
+  $('cTema').textContent=m.tema?'Tema: '+m.tema:'';$('call').classList.add('show');startRing();clearTimeout(showCall.t);showCall.t=setTimeout(endCall,90000)}
+function endCall(){stopRing();$('call').classList.remove('show');try{speechSynthesis.cancel()}catch(e){}current=null}
+$('acc').onclick=()=>{if(!current)return;stopRing();clearTimeout(showCall.t);$('cTop').textContent='Em ligação';
+  try{const u=new SpeechSynthesisUtterance(falaDe(current));u.lang='pt-BR';const v=speechSynthesis.getVoices().find(v=>v.lang==='pt-BR'||v.lang==='pt_BR');if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+$('dec').onclick=endCall;
+$('test').onclick=()=>{arm(true);const d=new Date(Date.now()+10*60000);showCall({titulo:'Reunião de teste',tema:'revisar as metas do trimestre',data:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),hora:pad(d.getHours())+':'+pad(d.getMinutes()),dur:30,local:'',lead:10,ligar:true})};
+function tick(){const now=Date.now();
+  for(const m of list){const s=start(m).getTime();if(m.ligar&&!fired.has(m.id)&&now>=s-m.lead*60000&&now<s+5*60000){fired.add(m.id);if(!current)showCall(m)}}
+  render()}
+for(const m of list)if(Date.now()>=start(m).getTime()+5*60000)fired.add(m.id);
+render();setInterval(tick,15000);setTimeout(tick,1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+/* Sala de reunião */
+let rRec=null,rOn=false,t0=0,clk=null,base='';
+const stamp=()=>{const s=Math.floor((Date.now()-t0)/1000);return '['+pad(Math.floor(s/60))+':'+pad(s%60)+'] '};
+function rStart(){
+  rRec=new SR();rRec.lang='pt-BR';rRec.interimResults=true;rRec.continuous=true;
+  rRec.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const t=r[0].transcript.trim();if(t){const ta=$('trans');ta.value+=(ta.value&&!ta.value.endsWith('\n')?'\n':'')+stamp()+t;ta.scrollTop=ta.scrollHeight}}else tmp+=r[0].transcript}$('rLive').textContent=tmp};
+  rRec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){rStop();$('rState').textContent='Microfone bloqueado. Libere o microfone e o Ditado nos Ajustes.'}};
+  rRec.onend=()=>{if(rOn){try{rStart()}catch(e){rStop();$('rState').textContent='A gravação parou. Toque para continuar.'}}};
+  rRec.start();
+}
+function rStop(){rOn=false;try{rRec&&rRec.stop()}catch(e){}$('rec').classList.remove('live');$('rState').textContent='Toque para gravar';clearInterval(clk);$('rLive').textContent=''}
+$('rec').onclick=()=>{
+  if(!SR){$('rState').textContent='Este navegador não reconhece voz. Abra no Safari ou Chrome.';return}
+  if(rOn){rStop();return}
+  if(!t0||!$('trans').value)t0=Date.now();
+  rOn=true;$('rec').classList.add('live');$('rState').textContent='Gravando… toque para parar';
+  clk=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('clock').textContent=pad(Math.floor(s/60))+':'+pad(s%60)},1000);
+  try{rStart()}catch(e){rStop()}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rOn){rStop();$('rState').textContent='Pausado porque a tela saiu do app. Toque para continuar.'}});
+$('clr').onclick=()=>{if(rOn)rStop();$('trans').value='';t0=0;$('clock').textContent='00:00';$('report').hidden=true};
+
+/* Relatório (feito no próprio aparelho) */
+const STOP=new Set('a o e é de da do das dos em no na nos nas um uma uns umas para pra por com que se não nao mas como mais muito já ja eu tu ele ela nós nos vocês voces eles elas isso isto esse essa este esta aquele aquela ao aos à às foi ser ter tem tá ta estar está esta então entao aí ai lá la né ne sim também tambem só so bem vai vou vamos gente porque quando onde qual quem tudo todo toda todos todas assim agora ainda depois antes aqui ali sobre até ate pelo pela pelos pelas seu sua seus suas meu minha nosso nossa dele dela era são sao fazer faz coisa coisas acho eh hum ok tipo então'.split(' '));
+const norm=s=>[...s].map(c=>c.normalize('NFD')[0].toLowerCase()).join('');
+function relatorio(txt,titulo,dur){
+  const frases=txt.split(/\n+/).map(l=>l.replace(/^\[\d+:\d+\]\s*/,'')).join('. ').split(/(?<=[.!?])\s+|\.\s+/).map(s=>s.trim().replace(/^[.,\s]+/,'')).filter(s=>s.split(/\s+/).length>=3);
+  const pick=re=>[...new Set(frases.filter(f=>re.test(norm(f))))].slice(0,10);
+  const dec=pick(/decid|ficou (definido|combinado|acertado|decidido)|combinamos|aprovad|fechamos|fechado|definimos|vamos (fazer|seguir|manter|usar|lancar|mudar)/);
+  const tar=pick(/vai (fazer|enviar|mandar|preparar|ver|ligar|verificar|levantar|montar|criar|falar|resolver)|fica responsavel|responsavel|tem que|precisa(mos)? (fazer|enviar|mandar|ver|preparar|resolver)|ate (segunda|terca|quarta|quinta|sexta|sabado|domingo|amanha|o dia|dia|o fim)|prazo|ficou de|vou (fazer|enviar|mandar|preparar|ver|ligar|verificar)/).filter(f=>!dec.includes(f));
+  const pen=pick(/\?|duvida|pendente|ver depois|falta|ainda nao|nao sabemos|precisamos entender|em aberto|proxima reuniao/).filter(f=>!dec.includes(f)&&!tar.includes(f));
+  const cnt={};for(const w of norm(txt).replace(/\[\d+:\d+\]/g,'').match(/[a-z0-9]{4,}/g)||[])if(!STOP.has(w))cnt[w]=(cnt[w]||0)+1;
+  const temas=Object.entries(cnt).filter(([,c])=>c>1).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([w])=>w);
+  const pal=(txt.match(/\S+/g)||[]).length;
+  const pontos=frases.filter(f=>temas.slice(0,4).some(t=>norm(f).includes(t))&&!dec.includes(f)&&!tar.includes(f)).slice(0,6);
+  return {titulo,data:new Date().toISOString(),dur,pal,temas,pontos,dec,tar,pen,transcricao:txt,id:'rel'+Date.now().toString(36)};
+}
+function repText(r){const L=(t,a)=>t+'\n'+(a.length?a.map(x=>'- '+x).join('\n'):'- Nada identificado');
+  return `${r.titulo}\n${new Date(r.data).toLocaleString('pt-BR')} · ${r.dur||'?'} · ${r.pal} palavras\n\nAssuntos mais falados: ${r.temas.join(', ')||'—'}\n\n`+L('Principais pontos',r.pontos)+'\n\n'+L('Decisões',r.dec)+'\n\n'+L('Tarefas e responsáveis',r.tar)+'\n\n'+L('Pendências e dúvidas',r.pen)}
+function showRep(r){const ul=a=>a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p style="color:var(--mute)">Nada identificado.</p>';
+  $('report').hidden=false;$('report').dataset.id=r.id;
+  $('report').innerHTML=`<h3>${esc(r.titulo)}</h3><p style="color:var(--mute);font-size:14px">${esc(new Date(r.data).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))} · ${esc(r.dur||'')} · ${r.pal} palavras</p>
+  <h4>Assuntos mais falados</h4><p>${esc(r.temas.join(', ')||'—')}</p><h4>Principais pontos</h4>${ul(r.pontos)}<h4>Decisões</h4>${ul(r.dec)}<h4>Tarefas e responsáveis</h4>${ul(r.tar)}<h4>Pendências e dúvidas</h4>${ul(r.pen)}
+  <div class="acts"><button class="sec" type="button" id="cp">Copiar relatório</button><button class="sec" type="button" id="cpT">Copiar transcrição</button></div>`;
+  $('cp').onclick=()=>copy(repText(r));$('cpT').onclick=()=>copy(r.transcricao)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado.')}catch(e){toast('Não deu para copiar.')}}
+$('gen').onclick=()=>{if(rOn)rStop();const txt=$('trans').value.trim();if(txt.length<20){toast('Grave ou escreva a conversa primeiro.');return}
+  const r=relatorio(txt,$('rTitle').value.trim()||'Reunião de '+new Date().toLocaleDateString('pt-BR'),$('clock').textContent!=='00:00'?$('clock').textContent+' de gravação':'');
+  reps.unshift(r);save();renderReps();showRep(r);$('report').scrollIntoView({behavior:'smooth'})};
+function renderReps(){$('repList').innerHTML=reps.length?reps.map(r=>`<button type="button" class="rep" data-id="${esc(r.id)}"><b>${esc(r.titulo)}</b><span>${esc(new Date(r.data).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</span></button>`).join(''):'<p class="empty">Os relatórios ficam guardados aqui.</p>'}
+$('repList').addEventListener('click',e=>{const b=e.target.closest('.rep');if(!b)return;const r=reps.find(x=>x.id===b.dataset.id);if(r){showRep(r);$('trans').value=r.transcricao;$('report').scrollIntoView({behavior:'smooth'})}});
+renderReps();
+if(!SR){$('mHint').textContent='Este navegador não reconhece voz. Abra no Safari (iPhone) ou Chrome (Android), ou use “Prefiro digitar”.'}
+}
+</script>
+</body>
+</html>
